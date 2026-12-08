@@ -1,5 +1,6 @@
 "use client";
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { Check, ChevronRight, Mic, Radio, Shield, Smartphone, UserCog } from 'lucide-react';
 
@@ -16,40 +17,89 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100">
-      <Navbar />
+      <Navbar transparent />
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="mx-auto flex max-w-5xl flex-col items-center px-6 pb-20 pt-20 text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-md border border-sky-500/25 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-400">
-            50 Free Credits Included on Signup
+        <section className="relative flex min-h-[640px] w-full items-center overflow-hidden pt-28 pb-36 sm:min-h-[700px] sm:pt-32 sm:pb-44">
+          <Image
+            src="/landing/hero-bg.png"
+            alt="Starry night sky with a person imagining a voice call"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[72%_center] md:object-center"
+          />
+
+          {/* Left-side contrast & edge-blending gradients */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950/90 via-zinc-950/55 to-zinc-950/15"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-zinc-950/60 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent"
+          />
+
+          <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
+            <div className="max-w-xl text-left">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-sm border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-medium text-sky-300 backdrop-blur-sm">
+                50 Free Credits Included on Signup
+              </div>
+
+              <h1 className="text-4xl font-medium tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.12]">
+                Create and Call Your{' '}
+                <span className="text-sky-400">AI Voice Avatars</span>
+              </h1>
+
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-zinc-300 sm:text-lg">
+                Build custom personas with configurable voices, tailored instructions, and persistent
+                memory. Subscribe on the web, then sign in on the mobile app to start calling.
+              </p>
+
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Link
+                  href={user ? '/billing' : '/signup'}
+                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-sky-500 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-sky-400"
+                >
+                  {user ? 'Go to Billing' : 'Start Free (50 Credits)'}
+                  <ChevronRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="#download"
+                  className="inline-flex items-center justify-center gap-2 rounded-sm border border-zinc-700/80 bg-zinc-900/75 px-6 py-3 text-sm font-medium text-zinc-200 backdrop-blur-sm transition-colors hover:bg-zinc-800/90"
+                >
+                  <Smartphone className="h-4 w-4" />
+                  Download App
+                </a>
+              </div>
+            </div>
           </div>
 
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl sm:leading-tight">
-            Create and Call Your{' '}
-            <span className="text-sky-400">AI Voice Avatars</span>
-          </h1>
-
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-            Build custom personas with configurable voices, tailored instructions, and persistent
-            memory. Subscribe on the web, then sign in on the mobile app to start calling.
-          </p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href={user ? '/billing' : '/signup'}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-sky-500 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-sky-400"
+          {/* Dark curvy wave overlay blending hero into page */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -bottom-px z-10 w-full overflow-hidden leading-none"
+          >
+            <svg
+              viewBox="0 0 1440 120"
+              preserveAspectRatio="none"
+              className="block h-16 w-full sm:h-24 md:h-28"
             >
-              {user ? 'Go to Billing' : 'Start Free (50 Credits)'}
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-            <a
-              href="#download"
-              className="inline-flex items-center justify-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-6 py-3 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800"
-            >
-              <Smartphone className="h-4 w-4" />
-              Download App
-            </a>
+              <path
+                d="M0,48 C240,112 480,12 720,56 C960,100 1200,24 1440,68 L1440,120 L0,120 Z"
+                fill="#09090b"
+                fillOpacity="0.45"
+              />
+              <path
+                d="M0,72 C280,118 540,28 840,74 C1080,110 1280,52 1440,84 L1440,120 L0,120 Z"
+                fill="#09090b"
+              />
+            </svg>
           </div>
         </section>
 

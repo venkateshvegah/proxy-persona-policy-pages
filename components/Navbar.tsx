@@ -1,17 +1,41 @@
 "use client";
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAuth } from '@/components/AuthProvider';
 
-export function Navbar() {
+interface NavbarProps {
+  transparent?: boolean;
+}
+
+export function Navbar({ transparent = false }: NavbarProps) {
   const { user, logout, isReady } = useAuth();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 16);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const headerClasses = transparent
+    ? `fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+        isScrolled
+          ? 'border-b border-zinc-800/70 bg-zinc-950/85 backdrop-blur-md'
+          : 'border-b border-transparent bg-transparent'
+      }`
+    : 'sticky top-0 z-50 w-full border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-md';
 
   return (
-    <header className="w-full border-b border-zinc-800 bg-zinc-950/95 px-6 py-4">
+    <header className={`${headerClasses} px-6 py-4`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 p-1">
+          <div className="flex h-9 w-9 items-center justify-center rounded-md border border-zinc-800/80 bg-zinc-900/80 p-1 backdrop-blur-sm">
             <Image
               src="/proxy-persona-logo.png"
               alt="Proxy Personas Logo"
@@ -23,7 +47,7 @@ export function Navbar() {
           <span className="text-lg font-medium tracking-tight text-white">Proxy Personas</span>
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm text-zinc-400 md:flex">
+        <nav className="hidden items-center gap-6 text-sm text-zinc-300 md:flex">
           <Link href="/#pricing" className="transition-colors hover:text-white">
             Pricing
           </Link>
