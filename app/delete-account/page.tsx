@@ -1,157 +1,181 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ShieldCheck, UserX, Mail, ArrowLeft, Trash2 } from "lucide-react";
-import Link from "next/link";
-import React from "react";
+import { useState } from 'react';
+import axios from 'axios';
+import { Loader2, Mail, ShieldCheck, Trash2, UserX } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
-export default function DeleteAccount() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
+import { useAuth } from '@/components/AuthProvider';
+import { Navbar } from '@/components/Navbar';
+import { axiosInstance } from '@/lib/axios';
+import type { ApiErrorResponse } from '@/types/api';
 
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: {
-      y: 0,
-      opacity: 1,
-      transition: {
-        type: "spring" as const,
-        stiffness: 100,
-      },
-    },
-  };
-
-  return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground overflow-hidden selection:bg-primary/30">
-      
-      {/* Navigation */}
-      <nav className="w-full py-6 px-8 flex justify-between items-center z-10 sticky top-0 bg-background/80 backdrop-blur-md border-b border-border/50">
-        <Link href="/" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
-          <ArrowLeft className="w-5 h-5" />
-          <span className="font-medium">Back to Home</span>
-        </Link>
-        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <ShieldCheck className="w-5 h-5 text-primary" />
-          Proxy Personas Support
-        </div>
-      </nav>
-
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center px-6 pt-12 pb-24 relative">
-        {/* Background Gradients */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-red-500/5 blur-[100px] rounded-full pointer-events-none -z-10" />
-
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="max-w-3xl w-full flex flex-col space-y-12"
-        >
-          {/* Header */}
-          <motion.div variants={itemVariants} className="space-y-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">Account Deletion</h1>
-            <p className="text-muted-foreground text-lg">
-              Instructions for requesting deletion of your Proxy Personas account and data.
-            </p>
-          </motion.div>
-
-          <hr className="border-border" />
-
-          {/* Instructions */}
-          <InstructionSection
-            icon={<UserX className="w-6 h-6 text-primary" />}
-            title="How to Delete Your Account (In-App)"
-            content={
-              <div className="space-y-4 mt-4 text-muted-foreground">
-                <p>The fastest and most secure way to delete your account is directly within the Proxy Personas mobile app:</p>
-                <ol className="list-decimal pl-6 space-y-2">
-                  <li>Open the <strong>Proxy Personas</strong> app on your device.</li>
-                  <li>Tap on the <strong>Settings</strong> icon on the bottom right.</li>
-                  <li>Scroll to the bottom of the Settings page.</li>
-                  <li>Tap the <strong>Delete Account</strong> button.</li>
-                  <li>Confirm your choice in the prompt.</li>
-                </ol>
-                <p className="text-sm border-l-2 border-primary/50 pl-4 italic">
-                  Note: This action is permanent. All your custom avatars, call history, and associated personal data will be irreversibly deleted from our servers.
-                </p>
-              </div>
-            }
-          />
-
-          <InstructionSection
-            icon={<Mail className="w-6 h-6 text-primary" />}
-            title="Email Deletion Request"
-            content={
-              <div className="space-y-4 mt-4 text-muted-foreground">
-                <p>If you no longer have access to the mobile app or your device, you can request manual account deletion by contacting our support team.</p>
-                <p>Please send an email to our support team <strong>using the email address associated with your account</strong>:</p>
-                
-                <div className="bg-card border border-border rounded-lg p-4 my-4">
-                  <p><strong>To:</strong> <a href="mailto:Support@vegah.com" className="text-primary hover:underline">Support@vegah.com</a></p>
-                  <p><strong>Subject:</strong> Account Deletion Request</p>
-                  <p><strong>Body:</strong> Please delete my Proxy Personas account and all associated data.</p>
-                </div>
-                
-                <p>We will process your request within 14 days and send you a confirmation once your data has been completely removed.</p>
-              </div>
-            }
-          />
-          
-          <InstructionSection
-            icon={<Trash2 className="w-6 h-6 text-primary" />}
-            title="What Data is Deleted?"
-            content={
-              <div className="space-y-4 mt-4 text-muted-foreground">
-                <p>When your account is deleted, we remove the following data from our active databases:</p>
-                <ul className="list-disc pl-6 space-y-2">
-                  <li>Personal profile information (name, email, profile picture)</li>
-                  <li>Custom AI avatars and their configurations</li>
-                  <li>Your complete call history and transcripts</li>
-                  <li>Voice samples used for persona generation</li>
-                  <li>Authentication tokens and active sessions</li>
-                </ul>
-              </div>
-            }
-          />
-        </motion.div>
-      </main>
-
-      <footer className="w-full border-t border-border py-8 text-center text-muted-foreground flex flex-col items-center gap-4 bg-card/50 mt-12">
-        <p className="text-sm">© {new Date().getFullYear()} Proxy Personas. All rights reserved.</p>
-      </footer>
-    </div>
-  );
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (axios.isAxiosError<ApiErrorResponse>(err)) {
+    const msg = err.response?.data?.message;
+    if (Array.isArray(msg)) return msg.join(', ');
+    if (typeof msg === 'string') return msg;
+  }
+  return fallback;
 }
 
-function InstructionSection({ icon, title, content }: { icon: React.ReactNode, title: string, content: React.ReactNode }) {
+export default function DeleteAccount() {
+  const { user, logout, isReady } = useAuth();
+  const router = useRouter();
+
+  const [confirmation, setConfirmation] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSelfDelete = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError(null);
+    if (confirmation.trim().toUpperCase() !== 'DELETE') {
+      setError('Please type DELETE to confirm account deletion.');
+      return;
+    }
+
+    setIsDeleting(true);
+    try {
+      await axiosInstance.delete('/auth/me');
+      await logout();
+      router.push('/login?deleted=1');
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, 'Failed to delete account'));
+      setIsDeleting(false);
+    }
+  };
+
   return (
-    <motion.section 
-      variants={{
-        hidden: { y: 20, opacity: 0 },
-        visible: {
-          y: 0,
-          opacity: 1,
-          transition: { type: "spring" as const, stiffness: 100 },
-        },
-      }}
-      className="flex gap-4 md:gap-6"
-    >
-      <div className="flex-shrink-0 mt-1">
-        <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20">
-          {icon}
+    <div className="flex min-h-screen flex-col bg-zinc-950 text-zinc-100">
+      <Navbar />
+
+      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-12">
+        <div className="mb-10 text-center">
+          <div className="mb-3 inline-flex items-center gap-2 text-xs font-medium text-sky-400">
+            <ShieldCheck className="h-4 w-4" />
+            Proxy Personas Support
+          </div>
+          <h1 className="text-3xl font-semibold tracking-tight text-white">
+            Account Deletion
+          </h1>
+          <p className="mt-2 text-sm text-zinc-400">
+            Manage account deletion, subscription cancellation, and our 60-day retention policy.
+          </p>
         </div>
-      </div>
-      <div className="flex-1">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground">{title}</h2>
-        {content}
-      </div>
-    </motion.section>
+
+        {/* Authenticated Self-Service Deletion (L1) */}
+        {isReady && user ? (
+          <section className="mb-10 rounded-lg border border-red-500/30 bg-zinc-900 p-6">
+            <h2 className="text-lg font-medium text-white">
+              Delete Your Account ({user.email})
+            </h2>
+            <p className="mt-2 text-sm text-zinc-400">
+              Deleting your account immediately cancels any active Stripe subscription and revokes
+              all sessions. Your data is retained in a deactivated state for{' '}
+              <span className="font-medium text-zinc-200">60 days</span> in case you contact
+              support to restore it, after which it is permanently purged.
+            </p>
+
+            {error ? (
+              <div className="mt-4 rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+                {error}
+              </div>
+            ) : null}
+
+            <form onSubmit={handleSelfDelete} className="mt-5 space-y-4">
+              <div>
+                <label
+                  htmlFor="confirm-delete"
+                  className="mb-1.5 block text-xs font-medium text-zinc-300"
+                >
+                  Type <span className="font-mono text-red-400">DELETE</span> to confirm
+                </label>
+                <input
+                  id="confirm-delete"
+                  type="text"
+                  required
+                  value={confirmation}
+                  onChange={(e) => setConfirmation(e.target.value)}
+                  placeholder="DELETE"
+                  className="w-full rounded-md border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isDeleting}
+                className="inline-flex items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-red-500 disabled:opacity-60"
+              >
+                {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                Delete Account
+              </button>
+            </form>
+          </section>
+        ) : null}
+
+        <div className="space-y-8">
+          <section className="flex gap-4 rounded-lg border border-zinc-800 bg-zinc-900 p-6">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-sky-500/10">
+              <UserX className="h-5 w-5 text-sky-400" />
+            </div>
+            <div className="space-y-2 text-sm text-zinc-400">
+              <h2 className="text-base font-medium text-white">
+                How to Delete Your Account (In-App or Web)
+              </h2>
+              <p>
+                You can delete your account directly above when signed in on the web, or inside
+                the Proxy Personas mobile app under{' '}
+                <span className="text-zinc-200">Settings → Delete Account</span>.
+              </p>
+              <p className="border-l-2 border-sky-500/40 pl-3 text-xs text-zinc-400">
+                Active Stripe subscriptions are canceled immediately. Account data is kept in a
+                deactivated state for 60 days for recovery, then permanently purged.
+              </p>
+            </div>
+          </section>
+
+          <section className="flex gap-4 rounded-lg border border-zinc-800 bg-zinc-900 p-6">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-sky-500/10">
+              <Mail className="h-5 w-5 text-sky-400" />
+            </div>
+            <div className="space-y-3 text-sm text-zinc-400">
+              <h2 className="text-base font-medium text-white">Email Deletion Request</h2>
+              <p>
+                If you cannot sign in, email{' '}
+                <a href="mailto:Support@vegah.com" className="text-sky-400 hover:underline">
+                  Support@vegah.com
+                </a>{' '}
+                from the address associated with your account with subject{' '}
+                <span className="text-zinc-200">Account Deletion Request</span>.
+              </p>
+            </div>
+          </section>
+
+          <section className="flex gap-4 rounded-lg border border-zinc-800 bg-zinc-900 p-6">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-sky-500/10">
+              <Trash2 className="h-5 w-5 text-sky-400" />
+            </div>
+            <div className="space-y-2 text-sm text-zinc-400">
+              <h2 className="text-base font-medium text-white">What Data is Deleted?</h2>
+              <ul className="list-disc space-y-1 pl-5">
+                <li>Profile information (name, email, profile picture)</li>
+                <li>Custom AI characters and configurations</li>
+                <li>Call history, transcripts, and voice samples</li>
+                <li>Authentication tokens and active subscriptions</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer className="border-t border-zinc-800 py-6 text-center text-xs text-zinc-500">
+        <Link href="/" className="hover:text-zinc-300">
+          Back to Home
+        </Link>
+        <span className="mx-2">·</span>
+        <span>© {new Date().getFullYear()} Proxy Personas. All rights reserved.</span>
+      </footer>
+    </div>
   );
 }
