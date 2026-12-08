@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import type { RefreshResponsePayload } from '@/types/api';
 
 export const ACCESS_COOKIE_NAME = 'pp_access_token';
@@ -73,4 +73,42 @@ export async function getAuthCookies(): Promise<{
     accessToken: store.get(ACCESS_COOKIE_NAME)?.value ?? null,
     refreshToken: store.get(REFRESH_COOKIE_NAME)?.value ?? null,
   };
+}
+
+/**
+ * Enforce same-origin CSRF protection on state-changing BFF requests.
+ */
+export function verifySameOrigin(request: NextRequest): NextResponse | null {
+  const method = request.method.toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+    return null;
+  }
+
+  const fetchSite = request.headers.get('sec-fetch-site');
+  if (fetchSite && fetchSite.toLowerCase() === 'cross-site') {
+    return NextResponse.json({ message: 'Cross-site request blocked' }, { status: 403 });
+  }
+
+  const origin = request.headers.get('origin');
+  if (origin) {
+    const forwardedHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+    const forwardedProto = request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '');
+    const expectedOrigin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : request.nextUrl.origin;
+
+    const allowed = new Set<string>([
+      expectedOrigin,
+      request.nextUrl.origin,
+      'https://proxy-personas.vercel.app',
+      'https://proxypersonas.com',
+      'https://www.proxypersonas.com',
+    ]);
+
+    if (!allowed.has(origin)) {
+      return NextResponse.json({ message: 'Invalid request origin' }, { status: 403 });
+    }
+  }
+
+  return null;
 }

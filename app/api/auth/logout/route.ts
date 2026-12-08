@@ -1,11 +1,14 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import {
   clearAuthCookies,
   getAuthCookies,
   getBackendApiUrl,
+  verifySameOrigin,
 } from '@/lib/server-auth';
 
-export async function POST() {
+export async function POST(request: NextRequest) {
+  const csrfError = verifySameOrigin(request);
+  if (csrfError) return csrfError;
   const { accessToken, refreshToken } = await getAuthCookies();
 
   if (accessToken && refreshToken) {

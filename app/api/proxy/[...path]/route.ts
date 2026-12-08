@@ -5,13 +5,52 @@ import {
   getBackendApiUrl,
   refreshTokensWithBackend,
   setAuthCookies,
+  verifySameOrigin,
 } from '@/lib/server-auth';
+
+const ALLOWED_PROXY_EXACT = new Set<string>([
+  'billing',
+  'billing/plans',
+  'billing/subscribe',
+  'billing/portal',
+  'billing/checkout-status',
+  'billing/custom-inquiry',
+  'auth/forgot-password',
+  'auth/reset-password',
+  'auth/verify-email',
+  'auth/resend-verification',
+  'auth/me',
+  'admin/plans',
+  'admin/inquiries',
+]);
+
+function isAllowedProxyPath(segments: string[]): boolean {
+  if (segments.length === 0) return false;
+  for (const seg of segments) {
+    if (!seg || seg === '.' || seg === '..' || seg.includes('\\') || seg.includes('%')) {
+      return false;
+    }
+  }
+  const joined = segments.join('/');
+  if (ALLOWED_PROXY_EXACT.has(joined)) return true;
+  if (segments.length === 3 && segments[0] === 'admin' && segments[1] === 'plans') {
+    return /^[0-9a-fA-F-]+$/.test(segments[2]);
+  }
+  return false;
+}
 
 async function handleProxy(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> },
 ) {
+  const csrfError = verifySameOrigin(request);
+  if (csrfError) return csrfError;
+
   const { path } = await context.params;
+  if (!isAllowedProxyPath(path)) {
+    return NextResponse.json({ message: 'Endpoint not allowed' }, { status: 403 });
+  }
+
   const joinedPath = path.join('/');
   const search = request.nextUrl.search;
   const targetUrl = `${getBackendApiUrl()}/${joinedPath}${search}`;

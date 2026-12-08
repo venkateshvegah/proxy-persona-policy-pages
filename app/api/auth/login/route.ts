@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getBackendApiUrl, setAuthCookies } from '@/lib/server-auth';
+import { getBackendApiUrl, setAuthCookies, verifySameOrigin } from '@/lib/server-auth';
 import type { AuthResponsePayload } from '@/types/api';
 
 export async function POST(request: NextRequest) {
+  const csrfError = verifySameOrigin(request);
+  if (csrfError) return csrfError;
   try {
     const body = (await request.json()) as { email: string; password: string };
     const backendRes = await fetch(`${getBackendApiUrl()}/auth/login-local`, {
