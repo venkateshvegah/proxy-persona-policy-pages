@@ -144,9 +144,12 @@ function BillingContent() {
               )}
             </div>
             <p className="mt-2 text-sm text-zinc-400">
-              Available credits:{' '}
+              Available balance:{' '}
               <span className="font-medium text-white">
-                {billingData?.availableCredits ?? user.availableCredits}
+                {billingData?.availableCredits ?? user.availableCredits} mins
+              </span>{' '}
+              <span className="text-zinc-500">
+                ({billingData?.availableCredits ?? user.availableCredits} credits · 1 credit = 1 min)
               </span>
               {hasActiveSub && billingData?.plan?.renewsOn ? (
                 <span className="ml-4">
@@ -224,26 +227,38 @@ function BillingContent() {
               <ul className="mb-6 flex-1 space-y-2.5 text-sm text-zinc-300">
                 <li className="flex items-center gap-2.5">
                   <Check className="h-4 w-4 shrink-0 text-sky-400" />
-                  <span>{plan.creditsGranted} credits included</span>
+                  <span>
+                    {plan.type === 'custom'
+                      ? `${plan.creditsGranted}+ mins live video calling`
+                      : `${plan.creditsGranted} mins live video calling / month`}
+                  </span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Check className="h-4 w-4 shrink-0 text-sky-400" />
+                  <span>Unlimited calls (up to minute balance)</span>
                 </li>
                 {plan.features?.max_avatars !== undefined ? (
                   <li className="flex items-center gap-2.5">
                     <Check className="h-4 w-4 shrink-0 text-sky-400" />
                     <span>
-                      Up to{' '}
                       {plan.features.max_avatars === -1
-                        ? 'unlimited'
-                        : plan.features.max_avatars}{' '}
-                      avatars
+                        ? 'Unlimited custom AI characters'
+                        : `Up to ${plan.features.max_avatars} custom AI characters`}
                     </span>
                   </li>
                 ) : null}
-                {plan.features?.voice_clone_enabled ? (
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 shrink-0 text-sky-400" />
-                    <span>Voice cloning enabled</span>
-                  </li>
-                ) : null}
+                <li className="flex items-center gap-2.5">
+                  <Check className="h-4 w-4 shrink-0 text-sky-400" />
+                  <span>
+                    {plan.features?.voice_clone_enabled
+                      ? 'Custom voice cloning included'
+                      : 'Preset voices included'}
+                  </span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Check className="h-4 w-4 shrink-0 text-sky-400" />
+                  <span>Long-term conversation memory</span>
+                </li>
               </ul>
 
               {plan.type === 'custom' ? (

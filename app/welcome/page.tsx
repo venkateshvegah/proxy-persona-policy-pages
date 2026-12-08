@@ -66,7 +66,7 @@ function WelcomeContent() {
             ? isWaitingForStripe
               ? 'We are finalizing your Stripe payment and crediting your account. This usually takes a few seconds.'
               : `Thank you for subscribing to ${checkoutStatus?.planName ?? 'your plan'}. Your credits are ready to use.`
-            : 'You have 50 free signup credits ready. Download the Proxy Personas mobile app to create your avatars and start calling.'}
+            : 'You have 5 free talk minutes ready. Download the Proxy Personas mobile app to create your character and start calling.'}
         </p>
 
         <div className="mt-6 grid grid-cols-1 gap-4 rounded-md border border-zinc-800 bg-zinc-950 p-4 sm:grid-cols-2">
@@ -75,9 +75,9 @@ function WelcomeContent() {
             <div className="mt-1 text-sm font-medium text-white">{user.email}</div>
           </div>
           <div>
-            <div className="text-xs text-zinc-400">Available Credits</div>
+            <div className="text-xs text-zinc-400">Available Talk Time</div>
             <div className="mt-1 text-sm font-medium text-white">
-              {checkoutStatus?.availableCredits ?? user.availableCredits} credits
+              {checkoutStatus?.availableCredits ?? user.availableCredits} mins ({checkoutStatus?.availableCredits ?? user.availableCredits} credits)
             </div>
           </div>
         </div>

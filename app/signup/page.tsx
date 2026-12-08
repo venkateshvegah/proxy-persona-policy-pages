@@ -113,7 +113,7 @@ function SignupFormContent() {
           <p className="mt-2 text-sm text-zinc-400">
             {planParam && planParam !== 'free'
               ? `Create your account to continue with the ${planParam} plan.`
-              : 'Start with 50 free credits, then download the mobile app.'}
+              : 'Start with 5 free talk minutes, then download the mobile app.'}
           </p>
         </div>
 

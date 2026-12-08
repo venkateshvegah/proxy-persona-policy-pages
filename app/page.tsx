@@ -48,7 +48,7 @@ export default function Home() {
           <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
             <div className="max-w-xl text-left">
               <div className="mb-6 inline-flex items-center gap-2 rounded-sm border border-sky-400/30 bg-sky-500/15 px-3 py-1 text-xs font-medium text-sky-300 backdrop-blur-sm">
-                50 Free Credits Included on Signup
+                5 Free Talk Minutes Included on Signup
               </div>
 
               <h1 className="text-4xl font-medium tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.12]">
@@ -66,7 +66,7 @@ export default function Home() {
                   href={user ? '/billing' : '/signup'}
                   className="inline-flex items-center justify-center gap-2 rounded-sm bg-sky-500 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-sky-400"
                 >
-                  {user ? 'Go to Billing' : 'Start Free (50 Credits)'}
+                  {user ? 'Go to Billing' : 'Start Free (5 Mins)'}
                   <ChevronRight className="h-4 w-4" />
                 </Link>
                 <a
@@ -131,7 +131,7 @@ export default function Home() {
               Simple USD Pricing
             </h2>
             <p className="mt-3 text-sm text-zinc-400">
-              Start free with 50 signup credits. Upgrade on the web anytime your credits run out.
+              Start free with 5 talk minutes (1 credit = 1 min). Upgrade on the web anytime.
             </p>
           </div>
 
@@ -147,15 +147,19 @@ export default function Home() {
               <ul className="mb-6 flex-1 space-y-3 text-sm text-zinc-300">
                 <li className="flex items-center gap-2.5">
                   <Check className="h-4 w-4 shrink-0 text-sky-400" />
-                  <span>50 signup bonus credits</span>
+                  <span>5 mins live video calling (5 credits)</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="h-4 w-4 shrink-0 text-sky-400" />
-                  <span>Full mobile app access</span>
+                  <span>Unlimited calls (up to minute balance)</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="h-4 w-4 shrink-0 text-sky-400" />
-                  <span>Upgrade when credits deplete</span>
+                  <span>Up to 1 custom AI character</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Check className="h-4 w-4 shrink-0 text-sky-400" />
+                  <span>Preset voices &amp; memory</span>
                 </li>
               </ul>
               <Link
@@ -196,26 +200,38 @@ export default function Home() {
                     <ul className="mb-6 flex-1 space-y-3 text-sm text-zinc-300">
                       <li className="flex items-center gap-2.5">
                         <Check className="h-4 w-4 shrink-0 text-sky-400" />
-                        <span>{plan.creditsGranted} credits / month</span>
+                        <span>
+                          {plan.type === 'custom'
+                            ? `${plan.creditsGranted}+ mins live video calling`
+                            : `${plan.creditsGranted} mins live video calling / month`}
+                        </span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <Check className="h-4 w-4 shrink-0 text-sky-400" />
+                        <span>Unlimited calls (up to minute balance)</span>
                       </li>
                       {plan.features?.max_avatars !== undefined ? (
                         <li className="flex items-center gap-2.5">
                           <Check className="h-4 w-4 shrink-0 text-sky-400" />
                           <span>
-                            Up to{' '}
                             {plan.features.max_avatars === -1
-                              ? 'unlimited'
-                              : plan.features.max_avatars}{' '}
-                            avatars
+                              ? 'Unlimited custom AI characters'
+                              : `Up to ${plan.features.max_avatars} custom AI characters`}
                           </span>
                         </li>
                       ) : null}
-                      {plan.features?.voice_clone_enabled ? (
-                        <li className="flex items-center gap-2.5">
-                          <Check className="h-4 w-4 shrink-0 text-sky-400" />
-                          <span>Voice cloning enabled</span>
-                        </li>
-                      ) : null}
+                      <li className="flex items-center gap-2.5">
+                        <Check className="h-4 w-4 shrink-0 text-sky-400" />
+                        <span>
+                          {plan.features?.voice_clone_enabled
+                            ? 'Custom voice cloning included'
+                            : 'Preset voices included'}
+                        </span>
+                      </li>
+                      <li className="flex items-center gap-2.5">
+                        <Check className="h-4 w-4 shrink-0 text-sky-400" />
+                        <span>Long-term conversation memory</span>
+                      </li>
                     </ul>
                     <Link
                       href={targetHref}
